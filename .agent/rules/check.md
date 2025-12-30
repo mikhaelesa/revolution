@@ -7,7 +7,7 @@ trigger: always_on
 Perform comprehensive code quality and security checks.
 
 ## Primary Task:
-Run `pnpm lint` & `pnpm build` and resolve any resulting errors.
+Run `pnpm lint`, `pnpm format`, & `pnpm build` and resolve any resulting errors.
 
 ## Important:
 - DO NOT commit any code during this process
