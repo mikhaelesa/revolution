@@ -29,23 +29,43 @@ Strictly decouple Logic and UI.
 The agent must strictly follow this file tree structure when creating new components:
 
 ```text
-src/components/
-├── {atomic-level}/                   <-- (atoms, molecules, organisms)
-│   ├── {ComponentName}/              <-- PascalCase Folder
-│   │   ├── {ComponentName}.component.tsx  <-- UI Implementation
-│   │   ├── use{ComponentName}.ts          <-- Co-located Logic Hook (if needed)
-│   │   └── index.ts                       <-- Barrel export
+src/
+├── components/                       <-- UI & Logic Only
+│   ├── {atomic-level}/               <-- (atoms, molecules, organisms)
+│   │   ├── {ComponentName}/          <-- PascalCase Folder
+│   │   │   ├── {ComponentName}.component.tsx
+│   │   │   ├── use{ComponentName}.ts
+│   │   │   └── index.ts
+│   │   └── ...
+│
+└── stories/                          <-- Centralized Storybook Files
+    ├── {atomic-level}/               <-- Mirror the component hierarchy
+    │   ├── {ComponentName}.stories.tsx
+    │   └── ...
+```
 
-## 6. Implementation Template
+## 6. Storybook & Documentation Strategy
+- Location: All story files must be created in src/stories/{atomic-level}/.
+- Organization: The internal title property in Meta MUST mirror the Atomic Design folder structure.
+- Import Strategy: Use absolute imports (e.g., @/components/...) to reference the components being tested.
+- Format: Use Component Story Format 3 (CSF3) with Meta and StoryObj.
+  - Example: title: 'Molecules/ProfileCard' (NOT just 'ProfileCard').
+- Content Requirements:
+  - Enable tags: ['autodocs'] for auto-generated docs.
+  - Provide a Default story.
+  - Provide specific variants for component states (e.g., Loading, Error, Mobile, Desktop) if applicable.
+  - Mock all necessary props; do not rely on external API calls within stories.
 
+## 7. Implementation Template
+
+### Component Index
 `File: src/components/molecules/ProfileCard/index.ts`
-
 ```typescript
 export * from './ProfileCard.component';
 ```
 
+### Logic (Hook)
 `File: src/components/molecules/ProfileCard/useProfileCard.ts`
-
 ```typescript
 // Logic only. No UI rendering.
 import { useState } from 'react';
@@ -56,8 +76,8 @@ export const useProfileCard = () => {
 };
 ```
 
+### UI Component
 `File: src/components/molecules/ProfileCard/ProfileCard.component.tsx`
-
 ```typescript
 // UI only. Logic imported via hook.
 import { useProfileCard } from './useProfileCard';
@@ -68,5 +88,31 @@ export const ProfileCard = () => {
   return (
     // JSX
   );
+};
+```
+
+### Storybook (Centralized)
+`File: src/stories/molecules/ProfileCard.stories.tsx`
+```typescript
+import type { Meta, StoryObj } from '@storybook/react';
+// ⚠️ Rule: Use absolute path for import
+import { ProfileCard } from '@/components/molecules/ProfileCard'; 
+
+const meta = {
+  title: 'Molecules/ProfileCard', // 👈 Matches atomic level
+  component: ProfileCard,
+  parameters: {
+    layout: 'centered',
+  },
+  tags: ['autodocs'],
+} satisfies Meta<typeof ProfileCard>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  args: {
+    userId: 'user-123',
+  },
 };
 ```
